@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{layout/base :: head('Alumnos')}"></head>
+<body class="page-wrapper bg-gradient-soft">
+  <header th:replace="~{layout/base :: header}"></header>
+  <main class="main-content">
+    <div class="container" style="padding:2rem 1rem">
+      <div style="margin-bottom:1.5rem">
+        <a th:href="@{/admin/dashboard}" style="color:var(--muted-fg);font-size:.875rem;text-decoration:none">← Panel admin</a>
+        <h1 style="font-size:1.75rem;font-weight:800;margin:.3rem 0 0">Alumnos registrados</h1>
+      </div>
+      <div class="card">
+        <div style="overflow-x:auto">
+          <table class="table">
+            <thead>
+              <tr><th>Nombre</th><th>Correo</th><th>DNI</th><th>Teléfono</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="a : ${alumnos}">
+                <td th:text="${a.nombre + ' ' + a.apellido}">—</td>
+                <td th:text="${a.correo}">—</td>
+                <td th:text="${a.numeroDocumento ?: '—'}">—</td>
+                <td th:text="${a.numeroTelefono ?: '—'}">—</td>
+                <td>
+                  <span th:classappend="${a.activo} ? 'badge-success' : 'badge-danger'"
+                        class="badge" th:text="${a.activo ? 'Activo' : 'Inactivo'}">—</span>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(alumnos)}">
+                <td colspan="5" style="text-align:center;color:var(--muted-fg);padding:2rem">Sin alumnos registrados.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

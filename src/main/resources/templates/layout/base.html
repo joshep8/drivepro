@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="es">
+
+<!-- ═══════════════════════════ HEAD fragment ═══════════════════════════ -->
+<head th:fragment="head(title)">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="${title} + ' — DrivePro'">DrivePro</title>
+  <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+
+<!-- ═══════════════════════════ HEADER fragment ════════════════════════ -->
+<header th:fragment="header" class="site-header">
+  <div class="container">
+
+    <!-- Brand -->
+    <a th:href="@{/}" class="header-brand">
+      <div class="brand-icon">🚗</div>
+      Drive<span class="brand-pro">Pro</span>
+    </a>
+
+    <!-- Mobile menu toggle -->
+    <button id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-label="Abrir menú">☰</button>
+
+    <!-- Nav links (solo escritorio) -->
+    <nav class="header-nav">
+      <a th:href="@{/}">Inicio</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#servicios">Servicios</a>
+    </nav>
+
+    <!-- Acciones -->
+    <div class="header-actions" sec:authorize="isAuthenticated()">
+      <!-- Campana de notificaciones -->
+      <a th:href="@{/notificaciones}" class="notif-btn" title="Notificaciones" style="text-decoration:none;color:inherit;position:relative">
+        🔔
+        <span th:if="${notifCount != null and notifCount > 0}" class="notif-dot"></span>
+      </a>
+
+      <!-- Chip de rol -->
+      <span class="role-chip" sec:authentication="principal.usuario.rol.nombreRol">rol</span>
+
+      <!-- Mi panel -->
+      <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/admin/dashboard}" class="btn btn-ghost btn-sm">
+        📊 Mi panel
+      </a>
+      <a sec:authorize="hasRole('INSTRUCTOR')" th:href="@{/instructor/dashboard}" class="btn btn-ghost btn-sm">
+        📊 Mi panel
+      </a>
+      <a sec:authorize="hasRole('ALUMNO')" th:href="@{/alumno/dashboard}" class="btn btn-ghost btn-sm">
+        📊 Mi panel
+      </a>
+
+      <!-- Mi perfil (solo alumno) -->
+      <a sec:authorize="hasRole('ALUMNO')" th:href="@{/perfil}" class="btn btn-ghost btn-sm">
+        👤 Mi perfil
+      </a>
+
+      <!-- Salir -->
+      <a th:href="@{/logout}" class="btn btn-outline btn-sm">🚪 Salir</a>
+    </div>
+
+    <div class="header-actions" sec:authorize="isAnonymous()">
+      <a th:href="@{/login}" class="btn btn-ghost btn-sm">Iniciar sesión</a>
+      <a th:href="@{/registro}" class="btn btn-hero btn-sm">Reservar</a>
+    </div>
+
+  </div>
+</header>
+
+<script>
+  (function(){
+    function qs(sel){return document.querySelector(sel)}
+    var btn = qs('#nav-toggle');
+    var header = qs('.site-header');
+    var links = document.querySelectorAll('.header-nav a');
+    var actionBtns = document.querySelectorAll('.header-actions a, .header-actions button');
+    if(!btn || !header) return;
+    function closeNav(){ header.classList.remove('nav-open'); btn.setAttribute('aria-expanded','false'); }
+    function toggleNav(){ var open = header.classList.toggle('nav-open'); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    btn.addEventListener('click', function(e){ e.stopPropagation(); toggleNav(); });
+    // Close nav when clicking a link inside it (useful for in-page anchors)
+    links.forEach(function(a){ a.addEventListener('click', function(){ closeNav(); }); });
+    // Close when clicking action buttons (login/logout etc.)
+    actionBtns.forEach(function(a){ a.addEventListener('click', function(){ closeNav(); }); });
+    // Close nav when clicking outside
+    document.addEventListener('click', function(e){ if(!header.classList.contains('nav-open')) return; if(header.contains(e.target)) return; closeNav(); });
+    // Close with Escape
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeNav(); });
+  })();
+</script>
+
+<!-- ═══════════════════════════ FOOTER fragment ════════════════════════ -->
+<footer th:fragment="footer" class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">Drive<span class="brand-pro">Pro</span></div>
+        <p style="margin-top:.5rem;font-size:.875rem;color:var(--muted-fg)">
+          Escuela de manejo profesional. Formando conductores responsables desde el día uno.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h5 class="footer-col-title">Contacto</h5>
+        <ul>
+          <li>+51 999 888 777</li>
+          <li>contacto@drivepro.pe</li>
+          <li>Av. Javier Prado 1234, Lima</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5 class="footer-col-title">Horarios</h5>
+        <ul>
+          <li>Lunes a Viernes: 7:00 — 20:00</li>
+          <li>Sábados: 8:00 — 14:00</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © <span th:text="${currentYear} ?: '2026'">2026</span>
+      DrivePro. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+</html>

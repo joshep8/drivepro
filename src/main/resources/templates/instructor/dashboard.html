@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{layout/base :: head('Mis clases')}"></head>
+<body class="page-wrapper">
+  <header th:replace="~{layout/base :: header}"></header>
+  <main class="main-content">
+    <div class="container">
+
+      <!-- Flash messages -->
+      <div th:if="${msg}"   class="alert alert-success" th:text="${msg}"   style="margin-bottom:1rem"></div>
+      <div th:if="${error}" class="alert alert-error"   th:text="${error}" style="margin-bottom:1rem"></div>
+
+      <!-- Greeting -->
+      <div class="greeting-banner">
+        <div class="greeting-avatar" th:text="${#strings.substring(usuario.nombre,0,1)}">I</div>
+        <div class="greeting-text">
+          <h2 th:text="'¡Hola, ' + ${usuario.nombre} + '!'">¡Hola!</h2>
+          <p>Instructor · <span th:text="${usuario.correo}"></span></p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" style="margin-bottom:1.5rem">
+        <div class="card stat-card">
+          <p class="stat-label">Total clases</p>
+          <p class="stat-value color-foreground" th:text="${stats.total}">0</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-label">Próximas</p>
+          <p class="stat-value color-primary" th:text="${stats.proximas}">0</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-label">Confirmadas</p>
+          <p class="stat-value color-success" th:text="${stats.confirmadas}">0</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-label">Completadas</p>
+          <p class="stat-value color-primary" th:text="${stats.completadas}">0</p>
+        </div>
+      </div>
+
+      <!-- ═══ MÓDULO ASISTENCIA CON FILTRO POR FECHA ═══ -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
+            <div class="card-title">✅ Registrar asistencia</div>
+            <!-- Selector de fecha -->
+            <form method="get" th:action="@{/instructor/dashboard}"
+                  style="display:flex;align-items:center;gap:.5rem">
+              <label style="font-size:.875rem;font-weight:500;color:var(--muted-fg)">Fecha:</label>
+              <input type="date" name="fecha" class="form-control"
+                     style="width:auto;padding:.35rem .6rem;font-size:.875rem"
+                     th:value="${#temporals.format(fechaFiltro,'yyyy-MM-dd')}"
+                     onchange="this.form.submit()"/>
+              <button type="submit" class="btn btn-outline btn-sm">Filtrar</button>
+              <a th:href="@{/instructor/dashboard}" class="btn btn-ghost btn-sm">Hoy</a>
+            </form>
+          </div>
+          <p style="margin-top:.4rem;font-size:.8rem;color:var(--muted-fg)"
+             th:text="'Mostrando alumnos con clase el ' + ${#temporals.format(fechaFiltro,'dd/MM/yyyy')}"></p>
+        </div>
+        <div class="card-content">
+
+          <div th:if="${#lists.isEmpty(citasHoy)}"
+               class="empty-state" style="padding:1.5rem">
+            <span class="empty-icon">📅</span>
+            <p th:text="'No hay clases confirmadas para el ' + ${#temporals.format(fechaFiltro,'dd/MM/yyyy')} + '.'"></p>
+          </div>
+
+          <div th:unless="${#lists.isEmpty(citasHoy)}" class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Alumno</th>
+                  <th>DNI</th>
+                  <th>Licencia</th>
+                  <th>Contacto</th>
+                  <th>Asistencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="c : ${citasHoy}">
+                  <td class="font-medium"
+                      th:text="${#temporals.format(c.fechaHoraInicio.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'HH:mm')} + ' – ' + ${#temporals.format(c.fechaHoraFin.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'HH:mm')}"></td>
+                  <td class="font-medium"
+                      th:text="${c.alumno.nombre + ' ' + c.alumno.apellido}"></td>
+                  <td th:text="${c.alumno.numeroDocumento ?: '—'}"></td>
+                  <td th:text="${c.tipoLicencia.codigo}"></td>
+                  <td>
+                    <div class="contact-links">
+                      <a th:if="${c.alumno.numeroTelefono}"
+                         th:href="'tel:' + ${c.alumno.numeroTelefono}"
+                         class="contact-link">📞 <span th:text="${c.alumno.numeroTelefono}"></span></a>
+                      <a th:href="'mailto:' + ${c.alumno.correo}"
+                         class="contact-link">✉ <span th:text="${c.alumno.correo}"></span></a>
+                    </div>
+                  </td>
+                  <td>
+                    <!-- Ya tiene asistencia -->
+                    <div th:if="${citasConAsistencia.contains(c.idCita)}"
+                         style="display:flex;align-items:center;gap:.4rem;color:var(--success);font-size:.875rem;font-weight:500">
+                      ✓ Registrada
+                    </div>
+                    <!-- Registrar asistencia -->
+                    <form th:unless="${citasConAsistencia.contains(c.idCita)}"
+                          th:action="@{'/instructor/asistencia/' + ${c.idCita}}"
+                          method="post">
+                      <input type="hidden" name="fechaFiltro"
+                             th:value="${#temporals.format(fechaFiltro,'yyyy-MM-dd')}"/>
+                      <input type="text" name="observaciones"
+                             class="form-control"
+                             style="font-size:.75rem;padding:.3rem .5rem;margin-bottom:.4rem;width:180px"
+                             placeholder="Observaciones (opcional)"/>
+                      <div style="display:flex;gap:.4rem">
+                        <button name="presente" value="true"
+                                class="btn btn-success btn-sm">✓ Asistió</button>
+                        <button name="presente" value="false"
+                                class="btn btn-danger btn-sm">✗ Faltó</button>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ HISTORIAL COMPLETO ═══ -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">Historial de reservas</div></div>
+        <div class="card-content">
+          <div th:if="${#lists.isEmpty(citas)}" class="empty-state">
+            <span class="empty-icon">📅</span>
+            <p>Aún no tienes clases reservadas.</p>
+          </div>
+          <div th:unless="${#lists.isEmpty(citas)}" class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha y hora</th>
+                  <th>Licencia</th>
+                  <th>Estudiante</th>
+                  <th>DNI</th>
+                  <th>Contacto</th>
+                  <th>Creado el</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="c : ${citas}">
+                  <td class="font-medium"
+                      th:text="${#temporals.format(c.fechaHoraInicio.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'dd/MM/yyyy HH:mm')}"></td>
+                  <td th:text="${c.tipoLicencia.codigo}"></td>
+                  <td th:text="${c.alumno.nombre + ' ' + c.alumno.apellido}"></td>
+                  <td th:text="${c.alumno.numeroDocumento ?: '—'}"></td>
+                  <td>
+                    <div class="contact-links">
+                      <a th:if="${c.alumno.numeroTelefono}"
+                         th:href="'tel:' + ${c.alumno.numeroTelefono}"
+                         class="contact-link">📞 <span th:text="${c.alumno.numeroTelefono}"></span></a>
+                      <a th:href="'mailto:' + ${c.alumno.correo}"
+                         class="contact-link">✉ <span th:text="${c.alumno.correo}"></span></a>
+                    </div>
+                  </td>
+                  <td style="font-size:.78rem;color:var(--muted-fg)"
+                      th:text="${c.createdAt != null ? #temporals.format(c.createdAt.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'dd/MM/yyyy HH:mm') : '—'}"></td>
+                  <td>
+                    <span class="badge"
+                          th:classappend="'badge-' + ${c.estadoCita}"
+                          th:text="${c.estadoCita}"></span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+  <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

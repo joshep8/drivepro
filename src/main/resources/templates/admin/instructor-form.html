@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout/base :: head('Instructor')}"></head>
+<body class="page-wrapper">
+  <header th:replace="~{layout/base :: header}"></header>
+  <main class="main-content">
+    <div class="container" style="max-width:640px">
+
+      <div class="page-header">
+        <div>
+          <h1 th:text="${instructor?.idUsuario != null ? 'Editar instructor' : 'Nuevo instructor'}">Instructor</h1>
+          <p>Complete los datos del instructor.</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline">← Volver</a>
+      </div>
+
+      <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+      <div class="card">
+        <div class="card-content">
+          <form th:action="@{/admin/instructores/guardar}" method="post">
+            <input type="hidden" name="idUsuario" th:value="${instructor?.idUsuario}"/>
+
+            <!-- DNI con autorrelleno -->
+            <div class="form-group">
+              <label class="form-label">DNI *</label>
+              <div style="position:relative">
+                <input class="form-control" type="text" name="dni" id="ins-dni"
+                       maxlength="8" placeholder="12345678" inputmode="numeric"
+                       th:value="${instructor?.numeroDocumento}"
+                       oninput="onDniIns(this.value)" autocomplete="off"/>
+                <span id="ins-dni-icon" style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);font-size:1rem"></span>
+              </div>
+              <p id="ins-dni-msg" style="font-size:.75rem;color:var(--muted-fg);margin-top:.25rem">
+                Ingresa el DNI para autocompletar nombres y apellidos.
+              </p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Nombres *</label>
+                <input class="form-control" type="text" name="nombre" id="ins-nombres"
+                       th:value="${instructor?.nombre}" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Apellidos *</label>
+                <input class="form-control" type="text" name="apellido" id="ins-apellidos"
+                       th:value="${instructor?.apellido}" required/>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Correo *</label>
+              <input class="form-control" type="email" name="correo"
+                     th:value="${instructor?.correo}" required/>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Teléfono</label>
+                <input class="form-control" type="tel" name="telefono"
+                       th:value="${instructor?.numeroTelefono}"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Contraseña
+                  <span style="font-weight:400;color:var(--muted-fg)">(dejar vacío para mantener)</span>
+                </label>
+                <input class="form-control" type="password" name="password" minlength="8"/>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Bio / Descripción</label>
+              <textarea class="form-control" name="bio" rows="3"
+                        th:text="${instructor?.bio}"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Licencias que imparte</label>
+              <div style="display:flex;gap:1.5rem;margin-top:.4rem">
+                <label style="display:flex;align-items:center;gap:.4rem;cursor:pointer">
+                  <input type="checkbox" name="licencias" value="A-I"
+                         th:checked="${instructor?.licenciasTexto != null and #strings.contains(instructor.licenciasTexto,'A-I')}"/>
+                  A-I (Automático)
+                </label>
+                <label style="display:flex;align-items:center;gap:.4rem;cursor:pointer">
+                  <input type="checkbox" name="licencias" value="A-IIa"
+                         th:checked="${instructor?.licenciasTexto != null and #strings.contains(instructor.licenciasTexto,'A-IIa')}"/>
+                  A-IIa (Mecánico)
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer">
+                <input type="checkbox" name="activo" value="true"
+                       th:checked="${instructor == null or instructor.activo}"/>
+                Cuenta activa
+              </label>
+            </div>
+
+            <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:.5rem">
+              <a th:href="@{/admin/dashboard}" class="btn btn-outline">Cancelar</a>
+              <button type="submit" class="btn btn-primary btn-lg">Guardar instructor</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{layout/base :: footer}"></footer>
+
+  <script>
+    let insTimer = null;
+
+    function onDniIns(val) {
+      clearTimeout(insTimer);
+      const icon = document.getElementById('ins-dni-icon');
+      const msg  = document.getElementById('ins-dni-msg');
+      if (val.length !== 8) {
+        icon.textContent = '';
+        msg.textContent  = 'Ingresa el DNI para autocompletar nombres y apellidos.';
+        msg.style.color  = 'var(--muted-fg)';
+        return;
+      }
+      icon.textContent = '⏳';
+      msg.textContent  = 'Consultando RENIEC...';
+      insTimer = setTimeout(() => fetchDniIns(val), 600);
+    }
+
+    async function fetchDniIns(dni) {
+      const icon   = document.getElementById('ins-dni-icon');
+      const msg    = document.getElementById('ins-dni-msg');
+      const nomEl  = document.getElementById('ins-nombres');
+      const apelEl = document.getElementById('ins-apellidos');
+      try {
+        const res  = await fetch('/api/dni/' + dni);
+        const data = await res.json();
+        if (data.success) {
+          if (!nomEl.value.trim())  nomEl.value  = capitalize(data.nombres   || '');
+          if (!apelEl.value.trim()) apelEl.value = capitalize(data.apellidos || '');
+          icon.textContent = '✅';
+          msg.style.color  = 'var(--success)';
+          msg.textContent  = 'Datos encontrados: ' + capitalize(data.nombres) + ' ' + capitalize(data.apellidos);
+        } else {
+          icon.textContent = '⚠️';
+          msg.style.color  = 'var(--warning)';
+          msg.textContent  = (data.error || 'DNI no encontrado') + '. Completa los datos manualmente.';
+        }
+      } catch(e) {
+        icon.textContent = '⚠️';
+        msg.style.color  = 'var(--muted-fg)';
+        msg.textContent  = 'Error al consultar el DNI. Completa los datos manualmente.';
+      }
+    }
+
+    function capitalize(str) {
+      return (str || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+  </script>
+</body>
+</html>

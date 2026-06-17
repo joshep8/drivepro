@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{layout/base :: head('Reservas')}"></head>
+<body class="page-wrapper bg-gradient-soft">
+  <header th:replace="~{layout/base :: header}"></header>
+  <main class="main-content">
+    <div class="container" style="padding:2rem 1rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+        <div>
+          <a th:href="@{/admin/dashboard}" style="color:var(--muted-fg);font-size:.875rem;text-decoration:none">← Panel admin</a>
+          <h1 style="font-size:1.75rem;font-weight:800;margin:.3rem 0 0">Todas las reservas</h1>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="overflow-x:auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Alumno</th><th>Instructor</th><th>Licencia</th>
+                <th>Fecha</th><th>Hora</th><th>Precio</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="c : ${citas}">
+                <td th:text="${c.alumno.nombre + ' ' + c.alumno.apellido}">—</td>
+                <td th:text="${c.profesor.nombre + ' ' + c.profesor.apellido}">—</td>
+                <td th:text="${c.tipoLicencia.codigo}">—</td>
+                <td th:text="${#temporals.format(c.fechaHoraInicio.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'dd/MM/yyyy')}">—</td>
+                <td th:text="${#temporals.format(c.fechaHoraInicio.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'HH:mm')}">—</td>
+                <td th:text="'S/ ' + ${#numbers.formatDecimal(c.precio, 1, 2)}">—</td>
+                <td>
+                  <span th:classappend="${c.estadoCita.name() == 'confirmada'} ? 'badge-success' : (${c.estadoCita.name() == 'cancelada'} ? 'badge-danger' : 'badge-warning')"
+                        class="badge" th:text="${c.estadoCita.name()}">—</span>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(citas)}">
+                <td colspan="7" style="text-align:center;color:var(--muted-fg);padding:2rem">Sin reservas registradas.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

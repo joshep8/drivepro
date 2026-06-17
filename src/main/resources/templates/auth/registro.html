@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout/base :: head('Crear cuenta')}"></head>
+<body class="page-wrapper bg-gradient-soft">
+  <header th:replace="~{layout/base :: header}"></header>
+
+  <main class="main-content" style="display:flex;align-items:center;justify-content:center;min-height:80vh;padding:2rem 1rem">
+    <div class="card" style="width:100%;max-width:480px">
+      <div class="card-content" style="padding:2rem">
+
+        <div style="text-align:center;margin-bottom:1.5rem">
+          <div style="font-size:2rem;margin-bottom:.5rem">🚗</div>
+          <h1 style="font-size:1.5rem;font-weight:800;margin:0">Crear cuenta</h1>
+          <p style="color:var(--muted-fg);font-size:.875rem;margin-top:.3rem">Únete a DrivePro y reserva tu primera clase</p>
+        </div>
+
+        <div th:if="${regError}" class="alert alert-error" th:text="${regError}"></div>
+        <div th:if="${msg}"      class="alert alert-success" th:text="${msg}"></div>
+
+        <form method="post" th:action="@{/registro}">
+
+          <!-- DNI — va PRIMERO para el autorrelleno -->
+          <div class="form-group">
+            <label class="form-label">DNI *</label>
+            <div style="position:relative">
+              <input class="form-control" type="text" name="numeroDocumento" id="dni"
+                     maxlength="8" placeholder="12345678" inputmode="numeric"
+                     autocomplete="off" oninput="onDni(this.value)" required/>
+              <span id="dni-icon"
+                    style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none"></span>
+            </div>
+            <p id="dni-msg" style="font-size:.75rem;color:var(--muted-fg);margin-top:.3rem">
+              Ingresa tu DNI y completaremos tus datos automáticamente.
+            </p>
+          </div>
+
+          <!-- Nombres y apellidos — se rellenan solos -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nombres *</label>
+              <input class="form-control" type="text" name="nombre" id="nombres"
+                     placeholder="Joshep Ruben" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Apellidos *</label>
+              <input class="form-control" type="text" name="apellido" id="apellidos"
+                     placeholder="Pérez García" required/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Correo electrónico *</label>
+            <input class="form-control" type="email" name="correo"
+                   placeholder="tu@gmail.com" required/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Teléfono</label>
+            <input class="form-control" type="tel" name="telefono"
+                   maxlength="9" placeholder="987654321"/>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Contraseña * <span style="font-weight:400;color:var(--muted-fg)">(mín. 8)</span></label>
+              <input class="form-control" type="password" name="password"
+                     minlength="8" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Repetir *</label>
+              <input class="form-control" type="password" name="password2"
+                     minlength="8" required/>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-hero btn-lg btn-block"
+                  style="margin-top:.5rem">
+            Crear mi cuenta
+          </button>
+        </form>
+
+        <p style="text-align:center;margin-top:1rem;font-size:.875rem;color:var(--muted-fg)">
+          ¿Ya tienes cuenta?
+          <a th:href="@{/login}" style="color:var(--primary);font-weight:500">Inicia sesión</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+
+  <script>
+    let dniTimer = null;
+
+    function onDni(val) {
+      clearTimeout(dniTimer);
+      const icon = document.getElementById('dni-icon');
+      const msg  = document.getElementById('dni-msg');
+
+      // Solo números
+      const input = document.getElementById('dni');
+      input.value = val.replace(/\D/g, '');
+
+      if (val.length !== 8) {
+        icon.textContent = '';
+        msg.style.color  = 'var(--muted-fg)';
+        msg.textContent  = 'Ingresa tu DNI y completaremos tus datos automáticamente.';
+        return;
+      }
+
+      icon.textContent = '⏳';
+      msg.style.color  = 'var(--muted-fg)';
+      msg.textContent  = 'Consultando RENIEC...';
+      dniTimer = setTimeout(() => fetchDni(val), 600);
+    }
+
+    async function fetchDni(dni) {
+      const icon    = document.getElementById('dni-icon');
+      const msg     = document.getElementById('dni-msg');
+      const nomEl   = document.getElementById('nombres');
+      const apelEl  = document.getElementById('apellidos');
+      try {
+        const res  = await fetch('/api/dni/' + dni);
+        const data = await res.json();
+
+        if (data.success) {
+          // Solo rellenar si el campo está vacío (no pisar lo que el usuario ya escribió)
+          if (!nomEl.value.trim())  nomEl.value  = capitalize(data.nombres   || '');
+          if (!apelEl.value.trim()) apelEl.value = capitalize(data.apellidos || '');
+
+          icon.textContent = '✅';
+          msg.style.color  = 'var(--success)';
+          msg.textContent  = '¡Datos encontrados! Verifica que sean correctos.';
+        } else {
+          icon.textContent = '⚠️';
+          msg.style.color  = 'var(--warning)';
+          msg.textContent  = (data.error || 'DNI no encontrado') + '. Completa tus datos manualmente.';
+        }
+      } catch (e) {
+        icon.textContent = '⚠️';
+        msg.style.color  = 'var(--muted-fg)';
+        msg.textContent  = 'No se pudo consultar el DNI. Completa tus datos manualmente.';
+      }
+    }
+
+    // "JOSHEP RUBEN" → "Joshep Ruben"
+    function capitalize(str) {
+      return (str || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+  </script>
+</body>
+</html>

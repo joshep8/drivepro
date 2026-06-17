@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{layout/base :: head('Reserva confirmada')}"></head>
+<body class="page-wrapper bg-gradient-soft">
+  <header th:replace="~{layout/base :: header}"></header>
+
+  <main class="main-content" style="display:flex;align-items:center;justify-content:center;min-height:70vh;padding:2rem 1rem">
+    <div class="card" style="max-width:520px;width:100%;text-align:center">
+      <div class="card-content" style="padding:2.5rem 2rem">
+
+        <div style="font-size:3.5rem;margin-bottom:1rem;animation:pop .4s ease">✅</div>
+        <h1 style="font-size:1.75rem;font-weight:800;margin:0 0 .5rem">¡Reserva confirmada!</h1>
+        <p style="color:var(--muted-fg);margin-bottom:1.5rem">
+          Tu clase ha sido registrada exitosamente. Recibirás un correo con los detalles.
+        </p>
+
+        <!-- Resumen de la cita -->
+        <div th:if="${cita}" style="background:var(--bg-soft,#f8f9fa);border-radius:12px;padding:1.25rem;text-align:left;margin-bottom:1.5rem">
+          <div class="resumen-row" style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--border)">
+            <span style="color:var(--muted-fg);font-size:.875rem">Licencia</span>
+            <span style="font-weight:600;font-size:.875rem" th:text="${cita.tipoLicencia.codigo}">—</span>
+          </div>
+          <div class="resumen-row" style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--border)">
+            <span style="color:var(--muted-fg);font-size:.875rem">Instructor</span>
+            <span style="font-weight:600;font-size:.875rem"
+                  th:text="${cita.profesor.nombre + ' ' + cita.profesor.apellido}">—</span>
+          </div>
+          <div class="resumen-row" style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--border)">
+            <span style="color:var(--muted-fg);font-size:.875rem">Fecha</span>
+            <span style="font-weight:600;font-size:.875rem"
+                  th:text="${#temporals.format(cita.fechaHoraInicio, 'dd/MM/yyyy')}">—</span>
+          </div>
+          <div class="resumen-row" style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--border)">
+            <span style="color:var(--muted-fg);font-size:.875rem">Hora</span>
+            <span style="font-weight:600;font-size:.875rem"
+                  th:text="${#temporals.format(cita.fechaHoraInicio, 'HH:mm')}">—</span>
+          </div>
+          <div class="resumen-row" style="display:flex;justify-content:space-between;padding:.5rem 0 0">
+            <span style="color:var(--muted-fg);font-size:.875rem">Total pagado</span>
+            <span style="font-weight:800;color:var(--primary);font-size:1rem"
+                  th:text="'S/ ' + ${#numbers.formatDecimal(cita.precio, 1, 2)}">S/ 0</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+          <a th:href="@{/alumno/dashboard}" class="btn btn-hero">Ver mis reservas</a>
+          <a th:href="@{/citas/nueva}" class="btn btn-outline">Nueva reserva</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <style>
+    @keyframes pop { 0%{transform:scale(.5);opacity:0} 80%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+  </style>
+</body>
+</html>

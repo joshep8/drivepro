@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{layout/base :: head('Notificaciones')}"></head>
+<body class="page-wrapper bg-gradient-soft">
+  <header th:replace="~{layout/base :: header}"></header>
+
+  <main class="main-content">
+    <div class="container" style="max-width:700px">
+
+      <!-- Encabezado -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+        <div>
+          <h1 style="font-size:1.75rem;font-weight:800;margin:0">Notificaciones</h1>
+          <p style="color:var(--muted-fg);font-size:.875rem;margin:.25rem 0 0"
+             th:text="${noLeidas} + ' sin leer'">0 sin leer</p>
+        </div>
+        <form th:action="@{/notificaciones/leer-todas}" method="post"
+              th:if="${noLeidas != null and noLeidas > 0}">
+          <button type="submit" class="btn btn-outline btn-sm">✓ Marcar todas como leídas</button>
+        </form>
+      </div>
+
+      <!-- Sin notificaciones -->
+      <div th:if="${#lists.isEmpty(notificaciones)}" class="card">
+        <div class="card-content" style="text-align:center;padding:3rem 2rem;color:var(--muted-fg)">
+          <div style="font-size:2.5rem;margin-bottom:.75rem">🔔</div>
+          <p>No tienes notificaciones aún.</p>
+        </div>
+      </div>
+
+      <!-- Lista de notificaciones -->
+      <div style="display:flex;flex-direction:column;gap:.75rem">
+        <div th:each="n : ${notificaciones}"
+             class="card notif-item"
+             th:classappend="${n.estadoNotificacion.name() == 'no_leida'} ? ' notif-unread' : ''">
+          <div class="card-content"
+               style="padding:1rem 1.25rem;display:flex;gap:1rem;align-items:flex-start">
+
+            <!-- Ícono según tipoNotificacion -->
+            <div style="font-size:1.4rem;line-height:1;padding-top:.1rem;flex-shrink:0">
+              <span th:switch="${n.tipoNotificacion.name()}">
+                <span th:case="'reserva'">📅</span>
+                <span th:case="'pago'">💳</span>
+                <span th:case="'recordatorio'">⏰</span>
+                <span th:case="'info'">🔔</span>
+                <span th:case="*">🔔</span>
+              </span>
+            </div>
+
+            <!-- Contenido -->
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;margin-bottom:.25rem"
+                   th:text="${n.titulo}">Título</div>
+              <!-- campo correcto: mensaje (no cuerpo) -->
+              <div style="color:var(--muted-fg);font-size:.875rem;line-height:1.5"
+                   th:text="${n.mensaje}">Mensaje</div>
+              <div style="color:var(--muted-fg);font-size:.75rem;margin-top:.4rem"
+                   th:text="${#temporals.format(n.fechaEnvio,'dd/MM/yyyy HH:mm')}">fecha</div>
+            </div>
+
+            <!-- Punto azul si no leída -->
+            <div th:if="${n.estadoNotificacion.name() == 'no_leida'}"
+                 style="width:8px;height:8px;border-radius:50%;background:var(--primary);
+                        flex-shrink:0;margin-top:.4rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem">
+        <a th:href="@{/alumno/dashboard}" class="btn btn-outline">← Volver al panel</a>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+
+  <style>
+    .notif-unread { border-left: 3px solid var(--primary) !important; }
+    .notif-item   { transition: box-shadow .15s; }
+    .notif-item:hover { box-shadow: var(--shadow-elegant); }
+  </style>
+</body>
+</html>

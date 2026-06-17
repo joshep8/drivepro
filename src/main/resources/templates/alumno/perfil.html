@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{layout/base :: head('Mi perfil')}"></head>
+<body class="page-wrapper bg-gradient-soft">
+  <header th:replace="~{layout/base :: header}"></header>
+
+  <main class="main-content">
+    <div class="container" style="max-width:600px;padding:2rem 1rem">
+
+      <div style="margin-bottom:1.5rem">
+        <a th:href="@{/alumno/dashboard}" style="color:var(--muted-fg);font-size:.875rem;text-decoration:none">← Volver al panel</a>
+        <h1 style="font-size:1.75rem;font-weight:800;margin:.5rem 0 0">Mi perfil</h1>
+      </div>
+
+      <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+
+      <div class="card">
+        <div class="card-content" style="padding:1.5rem">
+
+          <!-- Avatar inicial -->
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+            <div style="width:64px;height:64px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800"
+                 th:text="${#strings.toUpperCase(#strings.substring(usuario.nombre,0,1))}">A</div>
+            <div>
+              <div style="font-weight:700;font-size:1.1rem" th:text="${usuario.nombre + ' ' + usuario.apellido}">Nombre</div>
+              <div style="color:var(--muted-fg);font-size:.875rem" th:text="${usuario.correo}">correo</div>
+              <span class="badge badge-success" style="font-size:.75rem;margin-top:.25rem">Alumno activo</span>
+            </div>
+          </div>
+
+          <form method="post" th:action="@{/perfil}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+              <div class="form-group">
+                <label class="form-label">Nombre *</label>
+                <input class="form-input" type="text" name="nombre" required th:value="${usuario.nombre}"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Apellido *</label>
+                <input class="form-input" type="text" name="apellido" required th:value="${usuario.apellido}"/>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem">
+              <label class="form-label">Correo (no editable)</label>
+              <input class="form-input" type="email" th:value="${usuario.correo}" disabled style="opacity:.6"/>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem">
+              <label class="form-label">DNI</label>
+              <input class="form-input" type="text" name="numeroDocumento" maxlength="8"
+                     th:value="${usuario.numeroDocumento}"/>
+            </div>
+            <div class="form-group" style="margin-bottom:1.5rem">
+              <label class="form-label">Teléfono</label>
+              <input class="form-input" type="tel" name="telefono" th:value="${usuario.numeroTelefono}"/>
+            </div>
+            <div style="display:flex;gap:1rem">
+              <button type="submit" class="btn btn-hero">Guardar cambios</button>
+              <a th:href="@{/alumno/dashboard}" class="btn btn-outline">Cancelar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

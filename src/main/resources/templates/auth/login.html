@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout/base :: head('Iniciar sesión')}"></head>
+<body class="page-wrapper auth-page">
+
+  <header th:replace="~{layout/base :: header}"></header>
+
+  <main class="auth-center">
+    <div class="auth-card">
+
+      <div class="auth-logo">
+        <div class="logo-icon">🚗</div>
+        <h1>Bienvenido a Drive<span style="color:var(--primary)">Pro</span></h1>
+        <p>Inicia sesión o crea tu cuenta de alumno</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Iniciar sesión</button>
+        <button class="auth-tab" data-tab="register">Crear cuenta</button>
+      </div>
+
+      <!-- ─── TAB LOGIN ─── -->
+      <div id="tab-login" class="tab-panel active">
+        <div th:if="${error}" class="alert alert-error"   th:text="${error}"></div>
+        <div th:if="${msg}"   class="alert alert-success" th:text="${msg}"></div>
+
+        <form th:action="@{/login}" method="post">
+          <div class="form-group">
+            <label class="form-label">Correo</label>
+            <input class="form-control" type="email" name="correo"
+                   placeholder="tu@gmail.com" required autofocus/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input class="form-control" type="password" name="password"
+                   placeholder="••••••••" required/>
+          </div>
+          <button type="submit" class="btn btn-hero btn-lg btn-block">Iniciar sesión</button>
+        </form>
+      </div>
+
+      <!-- ─── TAB REGISTRO ─── -->
+      <div id="tab-register" class="tab-panel">
+        <div th:if="${regError}" class="alert alert-error" th:text="${regError}"></div>
+
+        <form th:action="@{/registro}" method="post" id="form-registro">
+          <!-- DNI con autorrelleno -->
+          <div class="form-group">
+            <label class="form-label">DNI *</label>
+            <div style="position:relative">
+              <input class="form-control" type="text" name="numeroDocumento"
+                     id="reg-dni" maxlength="8" placeholder="12345678"
+                     inputmode="numeric" autocomplete="off"
+                     oninput="onDniReg(this.value)" required/>
+              <span id="reg-dni-icon" style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);font-size:1rem"></span>
+            </div>
+            <p id="reg-dni-msg" style="font-size:.75rem;color:var(--muted-fg);margin-top:.25rem">
+              Ingresa tu DNI y completaremos tus datos automáticamente.
+            </p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nombres *</label>
+              <input class="form-control" type="text" name="nombre"
+                     id="reg-nombres" placeholder="Joshep Ruben" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Apellidos *</label>
+              <input class="form-control" type="text" name="apellido"
+                     id="reg-apellidos" placeholder="Pérez García" required/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Correo Gmail *</label>
+            <input class="form-control" type="email" name="correo"
+                   placeholder="tu@gmail.com" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Teléfono *</label>
+            <input class="form-control" type="tel" name="telefono"
+                   maxlength="9" placeholder="987654321" required/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Contraseña *</label>
+              <input class="form-control" type="password" name="password"
+                     placeholder="mín. 8 caracteres" minlength="8" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Repetir *</label>
+              <input class="form-control" type="password" name="password2" required/>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-hero btn-lg btn-block">Crear mi cuenta</button>
+        </form>
+      </div>
+
+      <div class="auth-hint">
+        <strong>¿Aún no reservaste?</strong>
+        Explora paquetes y clases disponibles.
+        <a th:href="@{/citas/nueva}">Ver reservas →</a>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+
+  <script>
+    function showTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      var btn = document.querySelector('[data-tab="' + tab + '"]');
+      if (btn) btn.classList.add('active');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.auth-tab[data-tab]').forEach(function(btn) {
+        btn.addEventListener('click', function() { showTab(this.dataset.tab); });
+      });
+
+      // Si hay error de registro → abrir tab registro
+      if (document.querySelector('#tab-register .alert-error')) {
+        showTab('register');
+      }
+    });
+  </script>
+</body>
+</html>

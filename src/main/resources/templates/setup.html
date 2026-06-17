@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout/base :: head('Configuración inicial')}"></head>
+<body class="page-wrapper auth-page">
+  <main class="auth-center">
+    <div class="auth-card">
+
+      <div class="auth-logo">
+        <div class="logo-icon">🔧</div>
+        <h1>Configuración inicial</h1>
+        <p>Establece la contraseña del administrador</p>
+      </div>
+
+      <!-- Paso: formulario -->
+      <div th:if="${step == 'form' or step == null}">
+        <div class="alert alert-info" style="margin-bottom:1rem">
+          <strong>Solo aparece una vez.</strong>
+          Después de configurar la contraseña, esta página se desactiva.
+        </div>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <p style="margin-bottom:1rem;font-size:.875rem;color:var(--muted-fg)">
+          Cuenta admin: <strong>admin@drivepro.pe</strong>
+        </p>
+
+        <form th:action="@{/setup}" method="post">
+          <div class="form-group">
+            <label class="form-label">Contraseña *</label>
+            <input class="form-control" type="password" name="password"
+                   placeholder="Mínimo 8 caracteres" minlength="8" required autofocus/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Repetir contraseña *</label>
+            <input class="form-control" type="password" name="password2"
+                   placeholder="Repite la contraseña" required/>
+          </div>
+          <button type="submit" class="btn btn-hero btn-lg btn-block">
+            Guardar y continuar
+          </button>
+        </form>
+      </div>
+
+      <!-- Paso: éxito -->
+      <div th:if="${step == 'done'}" style="text-align:center">
+        <div style="font-size:3rem;margin-bottom:1rem">✅</div>
+        <h2 style="margin-bottom:.5rem">¡Listo!</h2>
+        <p style="color:var(--muted-fg);margin-bottom:1.5rem">
+          La contraseña del administrador ha sido configurada correctamente.
+        </p>
+        <a th:href="@{/login}" class="btn btn-hero btn-lg btn-block">
+          Ir al login →
+        </a>
+      </div>
+
+    </div>
+  </main>
+</body>
+</html>

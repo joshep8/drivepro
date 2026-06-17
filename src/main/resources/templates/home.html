@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{layout/base :: head('Inicio')}"></head>
+<body class="page-wrapper">
+
+  <header th:replace="~{layout/base :: header}"></header>
+
+  <main>
+
+    <!-- ═══ HERO ═══ -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">🛡️ Autorizado por el MTC</div>
+          <h1 class="hero-title">
+            Maneja con <span class="hero-accent">confianza</span>
+            desde tu primera clase
+          </h1>
+          <p class="hero-sub">
+            Más de 15 años formando conductores en Lima. Instructores certificados,
+            autos modernos y reserva 100% online.
+          </p>
+          <div class="hero-actions">
+            <a th:href="@{/citas/nueva}" class="btn btn-hero btn-xl">Reservar ahora</a>
+            <a href="#nosotros" class="btn btn-outline btn-xl hero-outline">Conoce más</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><span class="stat-val">+5,000</span><span class="stat-lbl">Alumnos formados</span></div>
+            <div class="hero-stat"><span class="stat-val">15+</span><span class="stat-lbl">Años de experiencia</span></div>
+            <div class="hero-stat"><span class="stat-val">98%</span><span class="stat-lbl">Aprueban a la primera</span></div>
+          </div>
+        </div>
+        <div class="hero-img-wrap">
+          <img src="/images/hero-driving.jpg"
+               onerror="this.style.display='none'"
+               alt="Instructor de manejo profesional"
+               class="hero-img"/>
+          <div class="hero-img-placeholder" style="display:none">🚗</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ NOSOTROS ═══ -->
+    <section id="nosotros" class="section bg-white">
+      <div class="container grid-2col">
+        <div>
+          <span class="section-eyebrow">Nuestra historia</span>
+          <h2 class="section-title">Una escuela construida sobre la confianza</h2>
+          <div class="section-body">
+            <p>DrivePro nació en 2009 con una misión clara: enseñar a manejar de forma
+              <strong>segura, responsable y humana</strong>. Lo que comenzó con un solo auto
+              y dos instructores hoy es una de las escuelas de manejo más reconocidas de Lima.</p>
+            <p>Hemos formado a más de 5,000 conductores que hoy circulan con seguridad por las
+              calles del Perú. Nuestro método combina teoría moderna, práctica progresiva y
+              acompañamiento personalizado.</p>
+            <p>Creemos que detrás de cada licencia hay una historia: la de alguien que decidió
+              ser independiente, conseguir un nuevo empleo o cuidar mejor de su familia.</p>
+          </div>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🏆</div>
+            <h3>Instructores certificados</h3>
+            <p>Con experiencia comprobable y vocación pedagógica.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📅</div>
+            <h3>Reserva 100% online</h3>
+            <p>Elige día, hora e instructor en menos de 2 minutos.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⏰</div>
+            <h3>Horarios flexibles</h3>
+            <p>Clases desde las 7 AM hasta las 8 PM.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3>Trato personalizado</h3>
+            <p>Aprende a tu ritmo, sin presiones.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SERVICIOS / PAQUETES ═══ -->
+    <section id="servicios" class="section bg-soft">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Nuestros paquetes</span>
+          <h2 class="section-title">Elige tu paquete de manejo</h2>
+          <p class="section-desc">Tres niveles —Bronce, Plata y Oro— disponibles para cada categoría de licencia.</p>
+        </div>
+
+        <!-- Selector licencia -->
+        <div class="lic-tabs" id="lic-tabs">
+          <button class="lic-tab active" onclick="switchLic('A-IIa', this)">A-IIa — Mecánico</button>
+          <button class="lic-tab" onclick="switchLic('A-I', this)">A-I — Automático</button>
+        </div>
+
+        <!-- Paquetes -->
+        <div class="pkg-grid" id="pkg-grid">
+          <!-- Bronce -->
+          <div class="pkg-card">
+            <div class="pkg-tier pkg-bronce">🥉 Bronce</div>
+            <h3 class="pkg-horas">6 horas</h3>
+            <div class="pkg-price-wrap">
+              <span class="pkg-price" id="precio-bronce">S/ 600</span>
+            </div>
+            <ul class="pkg-bullets">
+              <li>✔ 6 horas de práctica</li>
+              <li>✔ Instructor certificado</li>
+              <li>✔ Material teórico digital</li>
+            </ul>
+            <a th:href="@{/citas/nueva(paquete=bronce)}" class="btn btn-outline pkg-btn">Reservar Bronce</a>
+          </div>
+          <!-- Plata (destacado) -->
+          <div class="pkg-card pkg-destacado">
+            <div class="pkg-badge">Más popular</div>
+            <div class="pkg-tier pkg-plata">🥈 Plata</div>
+            <h3 class="pkg-horas">8 horas</h3>
+            <div class="pkg-price-wrap">
+              <span class="pkg-price" id="precio-plata">S/ 760</span>
+              <span class="pkg-save">Ahorra 5%</span>
+            </div>
+            <ul class="pkg-bullets">
+              <li>✔ 8 horas de práctica</li>
+              <li>✔ Instructor certificado</li>
+              <li>✔ Material teórico digital</li>
+              <li>✔ 1 simulacro de examen</li>
+            </ul>
+            <a th:href="@{/citas/nueva(paquete=plata)}" class="btn btn-hero pkg-btn">Reservar Plata</a>
+          </div>
+          <!-- Oro -->
+          <div class="pkg-card">
+            <div class="pkg-tier pkg-oro">🥇 Oro</div>
+            <h3 class="pkg-horas">10 horas</h3>
+            <div class="pkg-price-wrap">
+              <span class="pkg-price" id="precio-oro">S/ 900</span>
+              <span class="pkg-save">Ahorra 10%</span>
+            </div>
+            <ul class="pkg-bullets">
+              <li>✔ 10 horas de práctica</li>
+              <li>✔ Instructor preferente</li>
+              <li>✔ Material teórico digital</li>
+              <li>✔ 2 simulacros de examen</li>
+              <li>✔ Asesoría trámite MTC</li>
+            </ul>
+            <a th:href="@{/citas/nueva(paquete=oro)}" class="btn btn-outline pkg-btn">Reservar Oro</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+
+  <script>
+    const PRECIOS = {
+      'A-IIa': { bronce: 600, plata: 760, oro: 900 },
+      'A-I':   { bronce: 480, plata: 608, oro: 720 }
+    };
+    function switchLic(lic, btn) {
+      document.querySelectorAll('.lic-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      const p = PRECIOS[lic];
+      document.getElementById('precio-bronce').textContent = 'S/ ' + p.bronce;
+      document.getElementById('precio-plata').textContent  = 'S/ ' + p.plata;
+      document.getElementById('precio-oro').textContent    = 'S/ ' + p.oro;
+      document.querySelectorAll('a[href*="/citas/nueva"]').forEach(a => {
+        const url = new URL(a.href, location.origin);
+        url.searchParams.set('licencia', lic);
+        a.href = url.pathname + '?' + url.searchParams.toString();
+      });
+    }
+  </script>
+</body>
+</html>

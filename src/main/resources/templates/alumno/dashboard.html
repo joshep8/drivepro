@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<head th:replace="~{layout/base :: head('Mis reservas')}"></head>
+<body class="page-wrapper">
+
+  <header th:replace="~{layout/base :: header}"></header>
+
+  <main class="main-content">
+    <div class="container">
+
+      <!-- Greeting -->
+      <div class="greeting-banner">
+        <div class="greeting-avatar" th:text="${#strings.substring(usuario.nombre,0,1)}">A</div>
+        <div class="greeting-text">
+          <h2 th:text="'¡Hola, ' + ${usuario.nombre} + '!'">¡Hola!</h2>
+          <p>Panel de alumno · <span th:text="${usuario.correo}"></span></p>
+        </div>
+      </div>
+
+      <!-- Page header -->
+      <div class="page-header">
+        <div>
+          <h1>Mis reservas</h1>
+          <p>Historial completo de tus clases de manejo.</p>
+        </div>
+        <a th:href="@{/citas/nueva}" class="btn btn-hero btn-lg">
+          📅 Nueva reserva
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <p class="stat-label">Total</p>
+          <p class="stat-value color-foreground" th:text="${stats.total}">0</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-label">Confirmadas</p>
+          <p class="stat-value color-success" th:text="${stats.confirmadas}">0</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-label">Pendientes</p>
+          <p class="stat-value color-warning" th:text="${stats.pendientes}">0</p>
+        </div>
+        <div class="card stat-card">
+          <p class="stat-label">Completadas</p>
+          <p class="stat-value color-primary" th:text="${stats.completadas}">0</p>
+        </div>
+      </div>
+
+      <!-- Progreso + Documentos -->
+      <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:1.5rem">
+
+        <!-- Mi Progreso -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 Mi progreso</div>
+          </div>
+          <div class="card-content">
+            <div th:if="${(progreso == null or progreso.isEmpty()) and (clasesSueltasActivas == null or clasesSueltasActivas.isEmpty())}"
+                 class="empty-state" style="padding:1.5rem">
+              <span class="empty-icon">📦</span>
+              <p>Sin paquetes ni clases activas.</p>
+              <a th:href="@{/citas/nueva}" class="btn btn-hero btn-sm">Comprar paquete</a>
+            </div>
+
+            <!-- ── Clases sueltas activas (pendiente/confirmada, aún no consumidas) ── -->
+            <div th:each="cs : ${clasesSueltasActivas}"
+                 style="margin-bottom:1rem;padding:.75rem;border:1px solid var(--border);border-radius:.5rem;background:var(--surface)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem">
+                <span style="font-size:.875rem;font-weight:600">
+                  🎫 Clase suelta —
+                  <span th:text="${cs.tipoLicencia.codigo}"></span>
+                </span>
+                <span class="badge"
+                      th:classappend="'badge-' + ${cs.estadoCita}"
+                      th:text="${cs.estadoCita}"></span>
+              </div>
+              <p style="font-size:.8rem;color:var(--muted-fg);margin:0">
+                  📅 <span th:text="${#temporals.format(cs.fechaHoraInicio.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'dd MMM yyyy')}"></span>
+                  &nbsp;⏰ <span th:text="${#temporals.format(cs.fechaHoraInicio.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'HH:mm')}"></span>
+                &nbsp;·&nbsp;Instructor:
+                <span th:text="${cs.profesor.nombre + ' ' + cs.profesor.apellido}"></span>
+              </p>
+            </div>
+
+            <!-- ── Paquetes activos ── -->
+            <div th:each="p : ${progreso}" style="margin-bottom:1.25rem">
+              <div style="display:flex;justify-content:space-between;margin-bottom:.4rem">
+                <span style="font-size:.875rem;font-weight:500"
+                      th:text="${p.paquete.tipoLicencia.codigo} + ' — ' + ${p.paquete.tier}"></span>
+                <span style="font-size:.875rem;color:var(--muted-fg)"
+                      th:text="${p.horasConsumidas} + '/' + ${p.horasTotales} + ' hrs'"></span>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-fill" th:style="'width:' + ${p.porcentajeAvance} + '%'"></div>
+              </div>
+              <p style="font-size:.75rem;color:var(--muted-fg);margin-top:.25rem"
+                 th:text="${p.horasRestantes} + ' horas restantes'"></p>
+
+              <!-- Botón reservar siguiente clase (solo si quedan horas) -->
+              <div th:if="${p.horasRestantes > 0}" style="margin-top:.6rem">
+                <a th:href="@{/citas/nueva(progresoId=${p.idProgreso},licencia=${p.paquete.tipoLicencia.codigo})}"
+                   class="btn btn-outline btn-sm"
+                   style="font-size:.8rem;padding:.35rem .85rem">
+                  📅 Reservar siguiente clase
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Mis Documentos -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📄 Mis documentos</div>
+          </div>
+          <div class="card-content">
+            <div th:if="${documentos == null or documentos.isEmpty()}" class="empty-state" style="padding:1.5rem">
+              <span class="empty-icon">📎</span>
+              <p>No has subido documentos aún.</p>
+            </div>
+            <form th:action="@{/alumno/documentos/upload}" method="post" enctype="multipart/form-data" style="margin-top:1rem;display:flex;gap:.5rem;align-items:center">
+              <select name="tipo" class="form-control" style="max-width:160px">
+                <option value="dni">DNI (PDF)</option>
+                <option value="medico">Certificado Médico (PDF)</option>
+                <option value="otro">Otro (PDF)</option>
+              </select>
+              <input type="file" name="file" accept="application/pdf" class="form-control" style="max-width:360px" required/>
+              <button type="submit" class="btn btn-hero btn-sm">Subir</button>
+            </form>
+            <div style="margin-top:.75rem">
+              <a th:href="@{/citas/nueva}" class="btn btn-ghost btn-sm">Reservar clase sin documento</a>
+            </div>
+            <div th:if="${not #lists.isEmpty(documentos)}">
+              <div th:each="doc : ${documentos}"
+                   style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border)">
+                <div>
+                  <div style="font-weight:700" th:text="${doc.tipoDocumento}"></div>
+                  <div style="font-size:.8rem;color:var(--muted-fg)" th:text="${#temporals.format(doc.fechaCarga,'dd/MM/yyyy HH:mm')}"></div>
+                </div>
+                <div style="display:flex;gap:.5rem;align-items:center">
+                  <span th:if="${doc.estadoValidacion.name() == 'pendiente'}" class="badge badge-info">Subido</span>
+                  <span th:unless="${doc.estadoValidacion.name() == 'pendiente'}" class="badge" th:classappend="'badge-' + ${doc.estadoValidacion}" th:text="${doc.estadoValidacion}"></span>
+                  <a th:if="${doc.rutaDocumento != null}" th:href="@{${doc.rutaDocumento}}" target="_blank" class="btn btn-sm btn-outline">Ver</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de citas -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">Historial</div></div>
+        <div class="card-content">
+          <div th:if="${citas == null or citas.isEmpty()}" class="empty-state">
+            <span class="empty-icon">🚗</span>
+            <p>Aún no tienes reservas.</p>
+            <a th:href="@{/citas/nueva}" class="btn btn-hero">Reservar mi primera clase</a>
+          </div>
+          <div th:unless="${citas == null or citas.isEmpty()}" class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th><th>Hora</th><th>Licencia</th>
+                  <th>Instructor</th><th>Precio</th><th>Estado</th><th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="c : ${citas}">
+                  <td class="font-medium"
+                      th:text="${#temporals.format(c.fechaHoraInicio.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'dd MMM yyyy')}"></td>
+                  <td th:text="${#temporals.format(c.fechaHoraInicio.atZoneSameInstant(T(java.time.ZoneId).of('America/Lima')),'HH:mm')}"></td>
+                  <td th:text="${c.tipoLicencia.codigo}"></td>
+                  <td th:text="${c.profesor.nombre + ' ' + c.profesor.apellido}"></td>
+                  <td th:text="'S/ ' + ${#numbers.formatDecimal(c.precio,1,2)}"></td>
+                  <td>
+                    <span th:if="${faltas.contains(c.idCita)}" class="badge badge-danger">Faltó</span>
+                    <span th:unless="${faltas.contains(c.idCita)}" class="badge"
+                          th:classappend="'badge-' + ${c.estadoCita}"
+                          th:text="${c.estadoCita}"></span>
+                  </td>
+                  <td>
+                     <a th:if="${faltas.contains(c.idCita) and c.progreso != null and c.progreso.horasRestantes > 0}"
+                        th:href="@{/citas/nueva(progresoId=${c.progreso.idProgreso},licencia=${c.tipoLicencia.codigo})}"
+                        class="btn btn-sm btn-outline-primary" style="font-size: 0.75rem;">Reprogramar</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>
