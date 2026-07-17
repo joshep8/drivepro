@@ -15,6 +15,9 @@ import java.util.UUID;
 @Component
 public class AdminBootstrap implements ApplicationRunner {
 
+    private static final String ADMIN_EMAIL = "admin00@gmail.com";
+    private static final String ADMIN_PASSWORD = "admin123";
+
     private final UsuarioRepository usuarioRepo;
     private final RolRepository    rolRepo;
     private final PasswordEncoder  passwordEncoder;
@@ -26,7 +29,7 @@ public class AdminBootstrap implements ApplicationRunner {
     }
 
     @Override
-    public void run(ApplicationArguments args) throws Exception {
+    public void run(ApplicationArguments args) {
         Rol adminRole = rolRepo.findById(1).orElseGet(() -> {
             Rol r = new Rol();
             r.setIdRol(1);
@@ -34,9 +37,7 @@ public class AdminBootstrap implements ApplicationRunner {
             return rolRepo.save(r);
         });
 
-        createOrUpdateAdmin("admin@drivepro.com", "admin123", adminRole);
-        createOrUpdateAdmin("admin2@drivepro.com", "admin123", adminRole);
-        createOrUpdateAdmin("admin@drivepro.pe", "admin123", adminRole);
+        createOrUpdateAdmin(ADMIN_EMAIL, ADMIN_PASSWORD, adminRole);
     }
 
     private void createOrUpdateAdmin(String email, String rawPassword, Rol adminRole) {

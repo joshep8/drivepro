@@ -1,10 +1,9 @@
--- =============================================================
+﻿-- =============================================================
 --  V1__baseline_schema.sql
---  Baseline de la base de datos existente en Supabase.
---  Flyway registra este script como punto de partida pero
---  NO lo ejecuta (baseline-on-migrate=true).
---  Sirve como documentación del estado actual del schema.
+--  Esquema inicial y semillas de DrivePro en una sola migración.
 -- =============================================================
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- ------------------------------------------------------------
 -- ENUMs
@@ -45,6 +44,7 @@ CREATE TABLE usuarios (
     nombre           VARCHAR(100) NOT NULL,
     apellido         VARCHAR(100) NOT NULL,
     correo           VARCHAR(255) NOT NULL UNIQUE,
+    password_hash    VARCHAR(255),
     numero_documento VARCHAR(20)  NOT NULL DEFAULT '',
     numero_telefono  VARCHAR(20),
     bio              TEXT,
@@ -52,6 +52,7 @@ CREATE TABLE usuarios (
     activo           BOOLEAN      NOT NULL DEFAULT TRUE,
     estado_usuario   estado_usuario NOT NULL DEFAULT 'activo',
     licencias        license_type[],
+    licencias_texto  VARCHAR(50),
     created_at       TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at       TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
@@ -208,9 +209,68 @@ CREATE TABLE recibos (
 INSERT INTO roles (id_rol, nombre_rol) VALUES
     (1, 'administrador'),
     (2, 'instructor'),
-    (3, 'alumno');
+    (3, 'alumno')
+ON CONFLICT (id_rol) DO NOTHING;
 
 INSERT INTO tipo_licencia (id_tipo_licencia, categoria, codigo, descripcion) VALUES
-    (1, 'Automático', 'A-I',   'Ideal para quienes comienzan. Vehículo con transmisión automática, más fácil de manejar.'),
-    (2, 'Mecánico', 'A-IIa', 'Para conductores que quieren dominar la transmisión manual y ampliar su licencia.');
+    (1, 'Automático', 'A-I', 'Ideal para quienes comienzan. Vehículo con transmisión automática, más fácil de manejar.'),
+    (2, 'Mecánico', 'A-IIa', 'Para conductores que quieren dominar la transmisión manual y ampliar su licencia.')
+ON CONFLICT (id_tipo_licencia) DO NOTHING;
 
+INSERT INTO paquetes (id_paquete, id_tipo_licencia, tier, descripcion, cantidad_horas, precio, estado) VALUES
+    (1, 1, 'suelto', 'Clase suelta A-I', 1, 80.00, true),
+    (2, 1, 'bronce', 'Paquete Bronce A-I', 6, 480.00, true),
+    (3, 1, 'plata', 'Paquete Plata A-I', 8, 608.00, true),
+    (4, 1, 'oro', 'Paquete Oro A-I', 10, 720.00, true),
+    (5, 2, 'suelto', 'Clase suelta A-IIa', 1, 100.00, true),
+    (6, 2, 'bronce', 'Paquete Bronce A-IIa', 6, 600.00, true),
+    (7, 2, 'plata', 'Paquete Plata A-IIa', 8, 760.00, true),
+    (8, 2, 'oro', 'Paquete Oro A-IIa', 10, 900.00, true)
+ON CONFLICT (id_paquete) DO UPDATE SET
+    descripcion    = EXCLUDED.descripcion,
+    cantidad_horas = EXCLUDED.cantidad_horas,
+    precio         = EXCLUDED.precio,
+    estado         = EXCLUDED.estado;
+
+INSERT INTO usuarios (
+    id_usuario, nombre, apellido, correo, password_hash, numero_documento,
+    id_rol, activo, estado_usuario, licencias_texto, created_at, updated_at
+) VALUES
+    (
+        '11111111-1111-1111-1111-111111111111',
+        'Administrador', 'DrivePro', 'admin00@gmail.com',
+        crypt('admin123', gen_salt('bf')),
+        '00000000', 1, true, 'activo', NULL, NOW(), NOW()
+    ),
+    (
+        '22222222-2222-2222-2222-222222222222',
+        'Carlos', 'Mendoza', 'carlos@drivepro.com',
+        crypt('instructor123', gen_salt('bf')),
+        '10000001', 2, true, 'activo', 'A-I', NOW(), NOW()
+    ),
+    (
+        '33333333-3333-3333-3333-333333333333',
+        'Luis', 'Ramírez', 'luis@drivepro.com',
+        crypt('instructor123', gen_salt('bf')),
+        '10000002', 2, true, 'activo', 'A-IIa', NOW(), NOW()
+    )
+ON CONFLICT (correo) DO UPDATE SET
+    password_hash   = EXCLUDED.password_hash,
+    id_rol          = EXCLUDED.id_rol,
+    activo          = EXCLUDED.activo,
+    estado_usuario  = EXCLUDED.estado_usuario,
+    licencias_texto = EXCLUDED.licencias_texto;
+
+INSERT INTO vehiculos (
+    id_vehiculo, marca, modelo, placa, color, anio_fabricacion, estado,
+    id_tipo_licencia, id_profesor, created_at, updated_at
+) VALUES
+    (
+        '44444444-4444-4444-4444-444444444444', 'Toyota', 'Yaris', 'ABC-123', 'Blanco', 2021,
+        'activo', 1, '22222222-2222-2222-2222-222222222222', NOW(), NOW()
+    ),
+    (
+        '55555555-5555-5555-5555-555555555555', 'Honda', 'Civic', 'XYZ-789', 'Negro', 2020,
+        'activo', 2, '33333333-3333-3333-3333-333333333333', NOW(), NOW()
+    )
+ON CONFLICT (placa) DO NOTHING;

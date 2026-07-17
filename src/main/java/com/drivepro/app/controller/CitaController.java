@@ -47,7 +47,9 @@ public class CitaController {
      * para evitar LazyInitializationException en Thymeleaf.
      */
     @GetMapping("/confirmacion/{idCita}")
-    public String confirmacion(@PathVariable UUID idCita, Model model) {
+    public String confirmacion(@PathVariable UUID idCita,
+                               @RequestParam(defaultValue = "reserva") String status,
+                               Model model) {
         citaRepo.findByIdWithRelations(idCita).ifPresent(cita -> {
             model.addAttribute("cita", cita);
             // Si tiene compra, cargar el progreso
@@ -55,6 +57,7 @@ public class CitaController {
                 model.addAttribute("progreso", cita.getProgreso());
             }
         });
+        model.addAttribute("successType", status);
         return "citas/confirmacion";
     }
 }

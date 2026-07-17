@@ -3,6 +3,7 @@ package com.drivepro.app.controller;
 import com.drivepro.app.entity.Cita;
 import com.drivepro.app.entity.Usuario;
 import com.drivepro.app.enums.BookingStatus;
+import com.drivepro.app.enums.DocumentoTipo;
 import com.drivepro.app.repository.*;
 import com.drivepro.app.security.DriveProUserDetails;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/alumno")
@@ -60,6 +63,26 @@ public class AlumnoDashboardController {
         model.addAttribute("documentos", docs);
         model.addAttribute("notifCount", notifs);
         model.addAttribute("faltas",    faltas);
+
+        int totalHoras = progreso.stream().mapToInt(p -> p.getHorasTotales()).sum();
+        int horasConsumidas = progreso.stream().mapToInt(p -> p.getHorasConsumidas()).sum();
+        int horasPracticaPercent = totalHoras == 0 ? 0 : (int) Math.round((double) horasConsumidas * 100 / totalHoras);
+
+        Set<DocumentoTipo> requiredDocumentos = Set.of(DocumentoTipo.dni, DocumentoTipo.medico);
+        int uploadedRequiredDocumentos = docs.stream()
+            .map(d -> d.getTipoDocumento())
+            .filter(requiredDocumentos::contains)
+            .collect(Collectors.toSet())
+            .size();
+        int documentosPercent = requiredDocumentos.isEmpty() ? 0 : (int) Math.round((double) uploadedRequiredDocumentos * 100 / requiredDocumentos.size());
+
+        int generalPercent = (horasPracticaPercent + documentosPercent) / 2;
+
+        model.addAttribute("generalProgress", Map.of(
+            "horasPracticaPercent", horasPracticaPercent,
+            "documentosPercent", documentosPercent,
+            "generalPercent", generalPercent
+        ));
         model.addAttribute("stats", Map.of(
             "total",       citas.size(),
             "confirmadas", citas.stream().filter(c -> c.getEstadoCita() == BookingStatus.confirmada).count(),

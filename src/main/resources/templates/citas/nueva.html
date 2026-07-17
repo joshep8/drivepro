@@ -967,9 +967,9 @@
         const resData = await res.json().catch(() => ({}));
         if (res.ok) {
           clearInterval(timerInterval);
-          // Redirigir a página de confirmación con datos completos
+          const successStatus = state.paquete === '__progreso__' ? 'reserva' : 'pago';
           if (resData.idCita) {
-            window.location.href = '/citas/confirmacion/' + resData.idCita;
+            window.location.href = '/citas/confirmacion/' + resData.idCita + '?status=' + successStatus;
             return;
           }
           // Fallback si no llega idCita

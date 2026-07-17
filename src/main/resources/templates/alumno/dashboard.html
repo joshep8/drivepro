@@ -152,6 +152,47 @@
         </div>
       </div>
 
+      <!-- Progreso general -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header">
+          <div class="card-title">📊 Progreso hacia tu licencia</div>
+        </div>
+        <div class="card-content" style="display:grid;gap:1rem">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">Horas de práctica</div>
+              <div style="font-size:.85rem;color:var(--muted-fg)">Avance en horas consumidas del paquete</div>
+            </div>
+            <div style="font-weight:700" th:text="${generalProgress.horasPracticaPercent} + '%'">0%</div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" th:style="'width:' + ${generalProgress.horasPracticaPercent} + '%' "></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">Documentos</div>
+              <div style="font-size:.85rem;color:var(--muted-fg)">Documentos requeridos subidos</div>
+            </div>
+            <div style="font-weight:700" th:text="${generalProgress.documentosPercent} + '%'">0%</div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" th:style="'width:' + ${generalProgress.documentosPercent} + '%' "></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.8rem">
+            <div>
+              <div style="font-weight:700">Progreso general</div>
+              <div style="font-size:.85rem;color:var(--muted-fg)">Promedio entre práctica y documentos</div>
+            </div>
+            <div style="font-weight:700" th:text="${generalProgress.generalPercent} + '%'">0%</div>
+          </div>
+          <div class="progress-wrap" style="height:12px">
+            <div class="progress-fill" th:style="'width:' + ${generalProgress.generalPercent} + '%' "></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Tabla de citas -->
       <div class="card">
         <div class="card-header"><div class="card-title">Historial</div></div>

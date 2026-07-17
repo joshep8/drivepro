@@ -12,13 +12,15 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 /**
- * Ruta /setup — solo disponible si no hay admin con password.
+ * Ruta /setup — solo disponible si no hay un administrador inicial con password.
  * Permite crear el primer administrador del sistema.
- * Una vez que existe un admin con password, redirige al login.
+ * Una vez que existe el administrador inicial, redirige al login.
  */
 @Controller
 @RequestMapping("/setup")
 public class SetupController {
+
+    private static final String DEFAULT_ADMIN_EMAIL = "admin00@gmail.com";
 
     private final UsuarioRepository usuarioRepo;
     private final PasswordEncoder   passwordEncoder;
@@ -29,7 +31,7 @@ public class SetupController {
     }
 
     private boolean setupNecesario() {
-        return usuarioRepo.findByCorreo("admin@drivepro.pe")
+        return usuarioRepo.findByCorreo(DEFAULT_ADMIN_EMAIL)
             .map(u -> u.getPasswordHash() == null || u.getPasswordHash().isBlank())
             .orElse(true);
     }
@@ -56,14 +58,13 @@ public class SetupController {
             return "setup";
         }
 
-        // Actualizar o crear admin
-        Usuario admin = usuarioRepo.findByCorreo("admin@drivepro.pe").orElseGet(() -> {
+        Usuario admin = usuarioRepo.findByCorreo(DEFAULT_ADMIN_EMAIL).orElseGet(() -> {
             Rol rol = new Rol(); rol.setIdRol(1);
             Usuario u = new Usuario();
             u.setIdUsuario(UUID.randomUUID());
             u.setNombre("Administrador");
             u.setApellido("DrivePro");
-            u.setCorreo("admin@drivepro.pe");
+            u.setCorreo(DEFAULT_ADMIN_EMAIL);
             u.setNumeroDocumento("00000000");
             u.setRol(rol);
             u.setActivo(true);
